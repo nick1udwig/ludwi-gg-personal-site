@@ -111,7 +111,7 @@ app.get('/blog/:slug', (req, res) => {
     }
 
     const post = parseMarkdownFile(filePath)
-    const html = postTemplate(post.title, post.date, post.content, 'blog')
+    const html = postTemplate(post.title, post.date, post.content, 'blog', post.publishedAt)
     setHtmlCache(res)
     res.type('html').send(html)
   } catch (err) {
@@ -133,6 +133,8 @@ app.get('/tech', (req, res) => {
   }
 })
 
+app.get('/tech/technical-writing', (req, res) => res.redirect(301, '/tech'))
+
 // Tech post page
 app.get('/tech/:slug', (req, res) => {
   try {
@@ -144,7 +146,7 @@ app.get('/tech/:slug', (req, res) => {
     }
 
     const post = parseMarkdownFile(filePath)
-    const html = postTemplate(post.title, post.date, post.content, 'tech')
+    const html = postTemplate(post.title, post.date, post.content, 'tech', post.publishedAt)
     setHtmlCache(res)
     res.type('html').send(html)
   } catch (err) {
