@@ -2,14 +2,11 @@
  * Format date for display (YYYY.MM.DD)
  */
 export function formatDate(date) {
-  return date.toISOString().split('T')[0].replace(/-/g, '.')
+  return isoDate(date).replace(/-/g, '.')
 }
 
-/**
- * Format date for datetime attribute (YYYY-MM-DD)
- */
 export function isoDate(date) {
-  return date.toISOString().split('T')[0]
+  return date.toISOString().slice(0, 10)
 }
 
 /**
@@ -41,11 +38,10 @@ function footerHtml() {
 /**
  * HTML template for a single blog/tech post
  */
-export function postTemplate(title, date, content, section = 'blog') {
-  const formattedDate = formatDate(date)
-  const iso = isoDate(date)
-  const backLink = section === 'blog' ? '/#journal' : '/#journal'
-  const backText = 'back to journal'
+export function postTemplate(title, date, content, section = 'blog', publishedAt = isoDate(date)) {
+  const time = publishedAt.includes('T') ? ` ${publishedAt.slice(11, 19)} UTC` : ''
+  const backLink = section === 'tech' ? '/tech' : '/#journal'
+  const backText = section === 'tech' ? 'all technical writing' : 'back to journal'
 
   return `<!DOCTYPE html>
 <html lang="en">
@@ -72,7 +68,7 @@ ${fontLinksHtml()}
 
     <header class="post-header">
       <h1 class="post-title">${escapeHtml(title)}</h1>
-      <time class="post-date" datetime="${iso}">${formattedDate}</time>
+      <time class="post-date" datetime="${publishedAt}">${formatDate(date)}${time}</time>
     </header>
 
     <div class="post-content">
@@ -119,9 +115,9 @@ export function generatePostList(posts, urlPrefix) {
   return posts
     .map(post => {
       const formattedDate = formatDate(post.date)
-      const iso = isoDate(post.date)
+      const publishedAt = post.publishedAt ?? isoDate(post.date)
       return `      <li class="journal-entry">
-        <time class="entry-date" datetime="${iso}">${formattedDate}</time>
+        <time class="entry-date" datetime="${publishedAt}">${formattedDate}</time>
         <a href="${urlPrefix}/${post.slug}" class="entry-title">${escapeHtml(post.title)}</a>
       </li>`
     })
@@ -159,6 +155,7 @@ ${fontLinksHtml()}
     <ul class="journal-list">
 ${listHtml}
     </ul>
+    ${section === 'tech' ? '<a class="archive-link" href="https://gist.github.com/nick1udwig">All public gists on GitHub</a>' : ''}
   </section>
 
 ${footerHtml()}

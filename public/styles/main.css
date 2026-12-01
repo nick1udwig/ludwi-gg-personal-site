@@ -611,20 +611,21 @@ h1, h2, h3 {
   border-top: 1px solid var(--divider);
 }
 
-/* Scroll-triggered reveal animation */
-.journal-entry {
-  opacity: 0;
-  transform: translateY(16px);
+.archive-link {
+  display: inline-block;
+  margin-top: 1.5rem;
+  color: var(--particle-color);
 }
 
+/* The homepage animates entries as they scroll into view. */
 .journal-entry.revealed {
-  animation: entryReveal 0.5s ease-out forwards;
+  animation: entryReveal 0.5s ease-out backwards;
 }
 
 @keyframes entryReveal {
-  to {
-    opacity: 1;
-    transform: translateY(0);
+  from {
+    opacity: 0;
+    transform: translateY(16px);
   }
 }
 

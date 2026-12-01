@@ -42,7 +42,8 @@ Posts use a simple H1 date + H2 title format:
 Content here...
 ```
 
-The date is `YYMMDD` format (e.g., `260129` = January 29, 2026).
+Use `YYMMDD` for a calendar date or `YYYY-MM-DDTHH:mm:ssZ` for a publication timestamp in UTC.
+Gist posts use GitHub's `created_at` value, such as `2026-01-13T17:26:20Z`.
 
 ## Development
 

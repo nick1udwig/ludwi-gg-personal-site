@@ -296,18 +296,14 @@ async function init() {
       })
     } else {
       const observer = new IntersectionObserver((entries) => {
-        entries.forEach(entry => {
-          if (entry.isIntersecting) {
-            entry.target.classList.add('revealed')
-            observer.unobserve(entry.target)
-          }
+        entries.filter(entry => entry.isIntersecting).forEach((entry, i) => {
+          entry.target.style.animationDelay = `${i * 0.08}s`
+          entry.target.classList.add('revealed')
+          observer.unobserve(entry.target)
         })
       }, { threshold: 0.1 })
 
-      journalEntries.forEach((entry, i) => {
-        entry.style.animationDelay = `${i * 0.08}s`
-        observer.observe(entry)
-      })
+      journalEntries.forEach(entry => observer.observe(entry))
     }
   }
 

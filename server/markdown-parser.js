@@ -3,9 +3,10 @@ import path from 'path'
 import { marked } from 'marked'
 
 const fileCache = new Map()
+const dateHeader = /^#\s+(\d{6}|\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}Z)$/
 
 /**
- * Parse markdown file with H1 date (YYMMDD) and H2 title format
+ * Parse markdown with a date or UTC timestamp in the H1 and a title in the H2.
  *
  * Expected format:
  * # 201122
@@ -44,9 +45,9 @@ export function parseMarkdown(content, slug) {
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i].trim()
 
-    // Look for H1 with date (# YYMMDD)
-    if (!dateStr && line.match(/^#\s+\d{6}\s*$/)) {
-      dateStr = line.replace(/^#\s+/, '').trim()
+    const dateMatch = !dateStr && line.match(dateHeader)
+    if (dateMatch) {
+      dateStr = dateMatch[1]
       contentStartIndex = i + 1
       continue
     }
@@ -69,18 +70,18 @@ export function parseMarkdown(content, slug) {
   }
 
   if (!dateStr) {
-    throw new Error(`No date header (# YYMMDD) found in markdown`)
+    throw new Error('Missing publication date or UTC timestamp in the H1')
   }
 
   if (!title) {
     throw new Error(`No title header (## Title) found in markdown`)
   }
 
-  // Parse date from YYMMDD format
-  const year = 2000 + parseInt(dateStr.slice(0, 2), 10)
-  const month = parseInt(dateStr.slice(2, 4), 10) - 1 // 0-indexed
-  const day = parseInt(dateStr.slice(4, 6), 10)
-  const date = new Date(year, month, day)
+  const publishedAt = dateStr.replace(/^(\d{2})(\d{2})(\d{2})$/, '20$1-$2-$3')
+  const date = new Date(publishedAt)
+  if (Number.isNaN(date.getTime()) || date.toISOString().slice(0, 10) !== publishedAt.slice(0, 10)) {
+    throw new Error(`Invalid publication date: ${dateStr}`)
+  }
 
   // Extract content (everything after the title)
   const bodyContent = lines.slice(contentStartIndex).join('\n').trim()
@@ -90,6 +91,7 @@ export function parseMarkdown(content, slug) {
     slug,
     title,
     date,
+    publishedAt,
     content: html,
     rawContent: bodyContent
   }
